@@ -1,12 +1,16 @@
-import React from 'react'
-import { motion } from 'framer-motion'
+import React, { useEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import {
-  LightbulbIcon,
-  Wand2Icon,
-  SlidersIcon,
-  RocketIcon,
+  ArrowUpRightIcon,
   CheckCircle2Icon,
+  LightbulbIcon,
+  RocketIcon,
+  SlidersIcon,
+  Wand2Icon,
 } from 'lucide-react'
+
+gsap.registerPlugin(ScrollTrigger)
 
 interface ProcessStep {
   number: string
@@ -14,9 +18,8 @@ interface ProcessStep {
   title: string
   description: string
   highlights: string[]
-  accentColor: string
-  badgeBg: string
-  badgeText: string
+  accentHex: string
+  tag: string
 }
 
 const STEPS: ProcessStep[] = [
@@ -24,148 +27,218 @@ const STEPS: ProcessStep[] = [
     number: '01',
     icon: LightbulbIcon,
     title: 'Describe Your Vision',
+    tag: 'PROMPT & PRESETS',
     description:
-      'Enter a simple text prompt describing your business, brand, or idea — or pick one of our curated build presets to get started.',
-    highlights: ['Natural language prompt', 'Curated presets', 'Instant setup'],
-    accentColor: '#b89158',
-    badgeBg: 'bg-amber-100/70 border-amber-200',
-    badgeText: 'text-amber-800',
+      'Enter a plain-language prompt describing your business, portfolio, or brand — or pick one of five curated starter modes to begin immediately.',
+    highlights: ['Natural language prompt', 'Curated build presets', 'Sub-300ms studio handoff'],
+    accentHex: '#7c5819',
   },
   {
     number: '02',
     icon: Wand2Icon,
-    title: 'AI Crafts Your Site',
+    title: 'Curated Design Systems',
+    tag: 'SYSTEM PAIRING',
     description:
-      'Buildo AI generates a full responsive layout, writes custom content, picks typography, and pairs colors tailored specifically to your brand.',
-    highlights: ['Auto responsive layout', 'Custom copy & visuals', 'Theme matching'],
-    accentColor: '#4b8ebc',
-    badgeBg: 'bg-sky-100/70 border-sky-200',
-    badgeText: 'text-sky-800',
+      'Buildo matches your prompt with a curated design system (palette, typography pairing, and layout rules) and writes complete single-page Tailwind HTML.',
+    highlights: ['Automated design system match', 'Responsive Tailwind HTML', 'Contextual copy'],
+    accentHex: '#1e5c8a',
   },
   {
     number: '03',
     icon: SlidersIcon,
-    title: 'Refine & Customize',
+    title: 'Revise & Roll Back',
+    tag: 'STUDIO WORKSPACE',
     description:
-      'Tweak layout sections in the live workspace, ask Buildo AI for real-time revisions, and switch devices to preview desktop or mobile views.',
-    highlights: ['Live interactive workspace', 'AI revision assistant', 'Device preview'],
-    accentColor: '#6366f1',
-    badgeBg: 'bg-indigo-100/70 border-indigo-200',
-    badgeText: 'text-indigo-800',
+      'Preview across Desktop, Tablet, and Mobile, request conversational AI revisions, edit raw HTML directly, or restore any immutable version snapshot.',
+    highlights: ['AI revision chat', 'Raw HTML code editor', 'Immutable version history'],
+    accentHex: '#4338ca',
   },
   {
     number: '04',
     icon: RocketIcon,
-    title: 'Publish & Scale',
+    title: 'Publish & Showcase',
+    tag: 'CLEAN PUBLIC URLS',
     description:
-      'One click deploys your website globally on our edge CDN network with automatic SSL certification, ready for visitors worldwide.',
-    highlights: ['One-click deployment', 'Free SSL & domain', 'Global edge CDN'],
-    accentColor: '#10b981',
-    badgeBg: 'bg-emerald-100/70 border-emerald-200',
-    badgeText: 'text-emerald-800',
+      'Publish with a custom slug to share at /@username/project-slug, manage profile visibility, and discover builds in the Community gallery.',
+    highlights: ['Custom /@username/slug URL', 'Community gallery', 'Flexible credit packs'],
+    accentHex: '#0f766e',
   },
 ]
 
 export const HowWeWorkSection: React.FC = () => {
+  const sectionRef = useRef<HTMLElement>(null)
+  const [activeIndex, setActiveIndex] = useState(0)
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return
+
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (motionQuery.matches) return
+
+    const ctx = gsap.context(() => {
+      gsap.from('[data-ledger-reveal]', {
+        y: 18,
+        opacity: 0,
+        duration: 0.45,
+        stagger: 0.08,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 78%',
+          once: true,
+        },
+      })
+    }, section)
+
+    return () => ctx.revert()
+  }, [])
+
+  const activeStep = STEPS[activeIndex]
+  const ActiveIcon = activeStep.icon
+
   return (
-    <section className="relative w-full py-10 sm:py-14 md:py-18 px-4 sm:px-6 md:px-12 bg-[#F7F5F0] text-gray-900 overflow-hidden">
-      {/* Background ambient accents */}
+    <section
+      ref={sectionRef}
+      className="relative w-full py-20 sm:py-28 px-5 sm:px-8 lg:px-12 bg-[#f4f1ea] text-[#111318] overflow-x-clip border-t border-black/10"
+    >
       <div
         aria-hidden="true"
-        className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-gradient-to-tr from-amber-200/15 via-sky-200/15 to-indigo-200/15 rounded-full blur-[140px] pointer-events-none"
+        className="absolute inset-0 buildo-arch-grid-light opacity-60 pointer-events-none"
       />
 
-      <div className="relative z-10 max-w-7xl mx-auto">
-        {/* ── Section Header ── */}
-        <div className="text-center max-w-3xl mx-auto mb-14 sm:mb-20 space-y-4">
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-md border border-gray-200 px-3.5 py-1 rounded-full text-xs font-mono tracking-widest text-[#b89158] uppercase font-semibold shadow-sm"
-          >
-            WHAT YOU CAN DO
-          </motion.div>
+      <div className="relative z-10 max-w-[1380px] mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          {/* Left 5 Columns: Sticky Editorial Anchor + Active Capability Readout */}
+          <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-7">
+            <div data-ledger-reveal className="space-y-4">
+              <span className="inline-flex items-center gap-2 text-[11px] font-mono-tech uppercase tracking-[0.2em] text-[#7c5819] font-semibold">
+                <span className="size-1.5 rounded-full bg-[#7c5819]" />
+                03 // PLATFORM CAPABILITIES
+              </span>
 
-          <motion.h2
-            initial={{ opacity: 0, y: 22 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-gray-900 leading-[1.12]"
-          >
-            Everything you need to{' '}
-            <span className="font-serif-italic text-[#4b8ebc]">build, refine, and launch.</span>
-          </motion.h2>
+              <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.03em] leading-[1.08] text-[#111318]">
+                Everything you need to{' '}
+                <span className="font-serif-italic font-normal text-[#1e5c8a]">
+                  build, refine, and launch.
+                </span>
+              </h2>
 
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.55, delay: 0.2 }}
-            className="text-base sm:text-lg text-gray-500 max-w-xl mx-auto leading-relaxed"
-          >
-            From first prompt to fully published website — Buildo gives you the tools to describe, build, refine, and scale without writing a single line of code.
-          </motion.p>
-        </div>
+              <p className="text-sm sm:text-base text-[#374151] leading-relaxed max-w-md">
+                Every capability below corresponds directly to Buildo’s live studio
+                workflow — from initial prompt to published URL.
+              </p>
+            </div>
 
-        {/* ── Process Grid (4 Cards) ── */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 relative">
-          {STEPS.map((step, index) => {
-            const Icon = step.icon
-            return (
-              <motion.div
-                key={step.number}
-                initial={{ opacity: 0, y: 32, scale: 0.96 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true, margin: '-40px' }}
-                transition={{
-                  duration: 0.6,
-                  delay: index * 0.12,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                whileHover={{ y: -6, transition: { duration: 0.22, ease: 'easeOut' } }}
-                className="group relative bg-white rounded-2xl sm:rounded-3xl border border-gray-200/80 p-6 sm:p-7 shadow-sm hover:shadow-xl hover:border-gray-300 transition-all duration-300 flex flex-col justify-between"
-              >
-                {/* Step Number & Icon Header */}
+            <div
+              data-ledger-reveal
+              className="rounded-2xl bg-[#0b0d13] text-[#f5f3ee] p-6 border border-black/15 shadow-xl space-y-4"
+            >
+              <div className="flex items-center gap-3 border-b border-white/10 pb-4">
+                <div
+                  className="size-10 rounded-xl flex items-center justify-center border border-white/15 shrink-0"
+                  style={{ backgroundColor: `${activeStep.accentHex}33` }}
+                >
+                  <ActiveIcon className="size-5 text-[#ecd08b]" />
+                </div>
                 <div>
-                  <div className="flex items-center justify-between mb-6">
-                    <span className="text-3xl font-bold font-mono text-gray-300 group-hover:text-gray-900 transition-colors">
+                  <p className="text-[10px] font-mono-tech uppercase tracking-[0.18em] text-[#ecd08b]">
+                    PHASE {activeStep.number} // {activeStep.tag}
+                  </p>
+                  <h3 className="text-base sm:text-lg font-bold text-white">
+                    {activeStep.title}
+                  </h3>
+                </div>
+              </div>
+
+              <p className="text-xs sm:text-sm text-gray-200 leading-relaxed">
+                {activeStep.description}
+              </p>
+
+              <div className="flex flex-wrap gap-2 pt-1">
+                {activeStep.highlights.map((item) => (
+                  <span
+                    key={item}
+                    className="inline-flex items-center gap-1.5 text-xs text-gray-200 bg-white/[0.06] border border-white/12 px-3 py-1.5 rounded-full"
+                  >
+                    <CheckCircle2Icon className="size-3.5 text-[#ecd08b]" />
+                    <span>{item}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Right 7 Columns: Hairline-Divided Integrated Ledger */}
+          <div
+            data-ledger-reveal
+            className="lg:col-span-7 border-t border-black/15 divide-y divide-black/15"
+          >
+            {STEPS.map((step, index) => {
+              const isSelected = activeIndex === index
+              return (
+                <button
+                  key={step.number}
+                  type="button"
+                  onClick={() => setActiveIndex(index)}
+                  aria-pressed={isSelected}
+                  className={`w-full min-h-[44px] text-left py-6 sm:py-8 px-4 sm:px-6 transition-colors duration-150 group flex items-start justify-between gap-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7c5819] ${
+                    isSelected ? 'bg-white' : 'hover:bg-white/60'
+                  }`}
+                >
+                  <div className="flex items-start gap-5 sm:gap-7 min-w-0">
+                    <span
+                      className={`font-mono-tech text-2xl sm:text-3xl font-bold tracking-tight shrink-0 ${
+                        isSelected
+                          ? 'text-[#7c5819]'
+                          : 'text-[#6b7280] group-hover:text-[#111318]'
+                      }`}
+                    >
                       {step.number}
                     </span>
-                    <div
-                      className="size-11 rounded-xl flex items-center justify-center border shadow-sm transition-transform group-hover:scale-110"
-                      style={{
-                        backgroundColor: `${step.accentColor}12`,
-                        borderColor: `${step.accentColor}30`,
-                      }}
-                    >
-                      <Icon className="size-5" style={{ color: step.accentColor }} />
+
+                    <div className="space-y-2 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-[#111318]">
+                          {step.title}
+                        </h3>
+                        <span className="text-[10px] font-mono-tech uppercase tracking-[0.16em] text-[#4b5563]">
+                          · {step.tag}
+                        </span>
+                      </div>
+
+                      <p className="text-xs sm:text-sm text-[#374151] leading-relaxed max-w-xl">
+                        {step.description}
+                      </p>
+
+                      <div className="flex flex-wrap gap-x-4 gap-y-1.5 pt-1.5">
+                        {step.highlights.map((h) => (
+                          <span
+                            key={h}
+                            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#111318]"
+                          >
+                            <span
+                              className="size-1.5 rounded-full"
+                              style={{ backgroundColor: step.accentHex }}
+                            />
+                            {h}
+                          </span>
+                        ))}
+                      </div>
                     </div>
                   </div>
 
-                  {/* Title & Description */}
-                  <h3 className="text-lg font-bold text-gray-900 mb-2 leading-snug">
-                    {step.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-gray-500 leading-relaxed mb-6">
-                    {step.description}
-                  </p>
-                </div>
-
-                {/* Highlights List */}
-                <div className="pt-4 border-t border-gray-100 space-y-2">
-                  {step.highlights.map((item) => (
-                    <div key={item} className="flex items-center gap-2 text-xs text-gray-600 font-medium">
-                      <CheckCircle2Icon className="size-3.5 shrink-0" style={{ color: step.accentColor }} />
-                      <span>{item}</span>
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-            )
-          })}
+                  <ArrowUpRightIcon
+                    className={`size-5 shrink-0 mt-1 transition-transform duration-150 ${
+                      isSelected
+                        ? 'text-[#111318] translate-x-0.5 -translate-y-0.5'
+                        : 'text-[#4b5563] group-hover:text-[#111318]'
+                    }`}
+                  />
+                </button>
+              )
+            })}
+          </div>
         </div>
       </div>
     </section>

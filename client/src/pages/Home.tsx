@@ -1,12 +1,14 @@
-﻿import { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import api from '@/configs/axios'
 import { authClient } from '@/lib/auth-client'
-import { HeroSection, PROMPT_EXAMPLES, BUILD_MODES } from '@/components/sections/HeroSection'
+import { HeroSection } from '@/components/sections/HeroSection'
+import { BUILD_MODES, PROMPT_EXAMPLES } from '@/components/sections/homeData'
 import { FromThoughtToWebsiteSection } from '@/components/sections/FromThoughtToWebsiteSection'
 import PreviewSection from '@/components/sections/PreviewSection'
 import HowWeWorkSection from '@/components/sections/HowWeWorkSection'
 import CTASection from '@/components/sections/CTASection'
-import Footer from '@/components/Footer'
+import HomeFooter from '@/components/sections/HomeFooter'
+import '@/components/sections/home.css'
 
 const Home = () => {
   const { data: session } = authClient.useSession()
@@ -37,7 +39,8 @@ const Home = () => {
       setProfilePublic(null)
       return
     }
-    api.get('/api/user/me')
+    api
+      .get('/api/user/me')
       .then(({ data }) => {
         if (data?.user) {
           setProfilePublic(data.user.profilePublic ?? true)
@@ -48,7 +51,9 @@ const Home = () => {
 
   useEffect(() => {
     if (isFocused || input.trim().length > 0) {
-      setPlaceholderText("Describe your business or brand (e.g. 'Artisan coffee shop with daily menu, location, and warm organic design')...")
+      setPlaceholderText(
+        "Describe your business or brand (e.g. 'Artisan coffee shop with daily menu, location, and warm organic design')...",
+      )
       return
     }
 
@@ -66,7 +71,7 @@ const Home = () => {
         setPlaceholderText((prev) =>
           isDeleting
             ? targetText.substring(0, prev.length - 1)
-            : targetText.substring(0, prev.length + 1)
+            : targetText.substring(0, prev.length + 1),
         )
       }, speed)
     }
@@ -74,7 +79,7 @@ const Home = () => {
     return () => clearTimeout(timeout)
   }, [placeholderText, isDeleting, currentExampleIndex, isFocused, input])
 
-  const handleSelectMode = (mode: typeof BUILD_MODES[0]) => {
+  const handleSelectMode = (mode: (typeof BUILD_MODES)[0]) => {
     setSelectedMode(mode.id)
     setInput(mode.template)
   }
@@ -82,31 +87,35 @@ const Home = () => {
   const showProfileNudge = session?.user && profilePublic === false
 
   return (
-    <div className="w-full bg-[#0a0c10] flex flex-col min-h-screen">
-      {/* 1. Hero Section */}
-      <HeroSection
-        input={input}
-        setInput={setInput}
-        isFocused={isFocused}
-        setIsFocused={setIsFocused}
-        selectedMode={selectedMode}
-        placeholderText={placeholderText}
-        showProfileNudge={Boolean(showProfileNudge)}
-        handleSelectMode={handleSelectMode}
-      />
+    <div className="buildo-home w-full bg-[#07080b] flex flex-col min-h-screen relative">
+      <main className="flex-1 flex flex-col">
+        {/* 1. Orientation & Command Atelier */}
+        <HeroSection
+          input={input}
+          setInput={setInput}
+          isFocused={isFocused}
+          setIsFocused={setIsFocused}
+          selectedMode={selectedMode}
+          placeholderText={placeholderText}
+          showProfileNudge={Boolean(showProfileNudge)}
+          handleSelectMode={handleSelectMode}
+        />
 
-      <FromThoughtToWebsiteSection />
+        {/* 2. Synthesis Architecture & Contrast */}
+        <FromThoughtToWebsiteSection />
 
-      <PreviewSection />
+        {/* 3. Interactive Living Proof Studio */}
+        <PreviewSection />
 
-      {/* 4. How We Work Section */}
-      <HowWeWorkSection />
+        {/* 4. Integrated Delivery Ledger */}
+        <HowWeWorkSection />
 
-      {/* 4. CTA Section */}
-      <CTASection />
+        {/* 5. High-Trust Conversion Portal */}
+        <CTASection />
+      </main>
 
-      {/* 5. Footer */}
-      <Footer />
+      {/* 6. Homepage Colophon Footer */}
+      <HomeFooter />
     </div>
   )
 }
