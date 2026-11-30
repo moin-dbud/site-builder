@@ -1,0 +1,17 @@
+# Buildo Product Capability Validation Matrix
+**Design System:** Source & Surface  
+**Date:** November 30, 2026  
+**Auditor:** Lead Systems Architect & Creative Technologist  
+
+---
+
+| Product Capability | Codebase Evidence | Accurate Demonstration | Proposed Homepage Implementation | Limitations & Strict Truth Guardrails |
+|---|---|---|---|---|
+| **1. Natural Language Prompt Input & Async Build** | `server/controllers/userController.ts` (`POST /api/user/project`), `server/prisma/schema.prisma` (`Project.initial_prompt`) | **Yes (Full)** | Real controlled textarea in Hero (Chapter 00) and Final CTA (Chapter 08) wired to `/api/user/project` with sub-300ms dispatch | Requires user session; if unauthenticated, routes to `/auth/signin` with prompt preserved in local state. |
+| **2. Intent Expansion & Pipeline** | `server/controllers/userController.ts` (`generateProjectCodeInBackground`), `server/prisma/schema.prisma` | **Yes (Scripted)** | Chapter 01 (Describe) and Chapter 02 (Synthesize) demonstrate intent parsing into sitemap blocks | In-page demonstration is pre-generated/scripted to guarantee sub-millisecond scroll scrub. Clearly labeled `SAMPLE RUN · PRE-GENERATED`. |
+| **3. Six Curated Design Systems** | `server/config/designSystems.ts` (`modern-minimal`, `bold-editorial`, `warm-organic`, `dark-tech`, `playful-vibrant`, `luxury-elegant`) | **Yes (Full)** | Chapter 04 (Six Identities) live-swaps the authentic fonts, color tokens, and border radii across the preview | Fully authentic tokens taken directly from `server/config/designSystems.ts`. |
+| **4. Responsive Viewport Switching** | `client/src/components/ProjectPreview.tsx` (desktop, tablet, mobile buttons) | **Yes (Full)** | Chapter 03 (Live Website) fluidly morphs container between Desktop (100%), Tablet (768px), and Mobile (390px) | Real HTML DOM reflows inside the frame with responsive CSS. |
+| **5. Visual Element Inspector & Direct Editing** | `client/src/components/ProjectPreview.tsx` (injected script) & `client/src/components/EditorPanel.tsx` (classes, text, spacing) | **Yes (Full)** | Chapters 03 & 05 feature live hover outline with Wire tag (`<tag.classes>`) and click-to-edit inline content | Inline text edits modify DOM state in-session; clearly communicates that changes are not persisted without saving. |
+| **6. Immutable Version Snapshots & Rollback** | `server/prisma/schema.prisma` (`ProjectVersion`), `server/controllers/projectController.ts` (`rollbackVersion`) | **Yes (Scripted)** | Chapter 06 (Version History) horizontal timeline with v1–v3 snapshots, diff viewer in Signal Mint/Coral, and rollback trigger | Shows authentic code diffs between iterations. Rollback action in demo is instant and non-destructive. |
+| **7. Vanity URL Publishing** | `server/prisma/schema.prisma` (`Project.slug`, `Project.published`), `client/src/App.tsx` (`/@username/:slug`), `client/src/pages/View.tsx` | **Yes (Simulation)** | Chapter 07 (Publish) features real URL format `buildo.dev/@alex/solstice-roasters` with draft→live flip | **Strict Truth:** Does not claim an unauthenticated visitor created a live server route; clearly annotated as a sample simulation. |
+| **8. Export Clean Tailwind HTML** | Monolithic HTML output in `dummyProjects` and `server/controllers/userController.ts` | **Yes (Full)** | Clean code drawer/toggle in Chapters 03 & 05 with direct copy-to-clipboard | The HTML provided is valid, production-ready, standalone Tailwind HTML. |

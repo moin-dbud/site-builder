@@ -1,31 +1,28 @@
 import { useState, useEffect } from 'react'
-import api from '@/configs/axios'
-import { authClient } from '@/lib/auth-client'
 import { HeroSection } from '@/components/sections/HeroSection'
-import { BUILD_MODES, PROMPT_EXAMPLES } from '@/components/sections/homeData'
-import { FromThoughtToWebsiteSection } from '@/components/sections/FromThoughtToWebsiteSection'
-import PreviewSection from '@/components/sections/PreviewSection'
-import HowWeWorkSection from '@/components/sections/HowWeWorkSection'
-import CTASection from '@/components/sections/CTASection'
+import { DescribeSection, DESCRIBE_SAMPLES, type DescribeSample } from '@/components/sections/DescribeSection'
+import { SynthesizeSection } from '@/components/sections/SynthesizeSection'
+import { LiveWebsiteSection } from '@/components/sections/LiveWebsiteSection'
+import { SixIdentitiesSection } from '@/components/sections/SixIdentitiesSection'
+import { InspectEditSection } from '@/components/sections/InspectEditSection'
+import { VersionHistorySection } from '@/components/sections/VersionHistorySection'
+import { PublishingSection } from '@/components/sections/PublishingSection'
+import { CTASection } from '@/components/sections/CTASection'
 import HomeFooter from '@/components/sections/HomeFooter'
+import { BUILD_MODES, PROMPT_EXAMPLES } from '@/components/sections/homeData'
 import '@/components/sections/home.css'
 
 const Home = () => {
-  const { data: session } = authClient.useSession()
-
   const [input, setInput] = useState('')
-  const [isFocused, setIsFocused] = useState(false)
   const [selectedMode, setSelectedMode] = useState<string | null>(null)
+  const [activeSample, setActiveSample] = useState<DescribeSample>(DESCRIBE_SAMPLES[0])
 
-  // Profile public state - fetched from /api/user/me
-  const [profilePublic, setProfilePublic] = useState<boolean | null>(null)
-
-  // Typewriter effect state for placeholder
+  // Typewriter effect state for hero placeholder
   const [currentExampleIndex, setCurrentExampleIndex] = useState(0)
   const [placeholderText, setPlaceholderText] = useState('')
   const [isDeleting, setIsDeleting] = useState(false)
 
-  // Always scroll to top (Hero section) on page refresh and mount
+  // Force scroll restoration to manual and scroll to top on mount
   useEffect(() => {
     if ('scrollRestoration' in window.history) {
       window.history.scrollRestoration = 'manual'
@@ -33,26 +30,19 @@ const Home = () => {
     window.scrollTo(0, 0)
   }, [])
 
-  // Fetch profile public status when user is logged in
+  // Typewriter effect logic
   useEffect(() => {
-    if (!session?.user) {
-      setProfilePublic(null)
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (motionQuery.matches) {
+      setPlaceholderText(
+        "Describe your website or select a curated preset (e.g. 'Artisan cafe with seasonal menu, studio hours, and table bookings')...",
+      )
       return
     }
-    api
-      .get('/api/user/me')
-      .then(({ data }) => {
-        if (data?.user) {
-          setProfilePublic(data.user.profilePublic ?? true)
-        }
-      })
-      .catch(() => setProfilePublic(null))
-  }, [session?.user?.id])
 
-  useEffect(() => {
-    if (isFocused || input.trim().length > 0) {
+    if (input.trim().length > 0) {
       setPlaceholderText(
-        "Describe your business or brand (e.g. 'Artisan coffee shop with daily menu, location, and warm organic design')...",
+        "Describe your website or select a curated preset (e.g. 'Artisan cafe with seasonal menu, studio hours, and table bookings')...",
       )
       return
     }
@@ -61,12 +51,12 @@ const Home = () => {
     let timeout: ReturnType<typeof setTimeout>
 
     if (!isDeleting && placeholderText === targetText) {
-      timeout = setTimeout(() => setIsDeleting(true), 2200)
+      timeout = setTimeout(() => setIsDeleting(true), 2400)
     } else if (isDeleting && placeholderText === '') {
       setIsDeleting(false)
       setCurrentExampleIndex((prev) => (prev + 1) % PROMPT_EXAMPLES.length)
     } else {
-      const speed = isDeleting ? 30 : 60
+      const speed = isDeleting ? 25 : 55
       timeout = setTimeout(() => {
         setPlaceholderText((prev) =>
           isDeleting
@@ -77,44 +67,59 @@ const Home = () => {
     }
 
     return () => clearTimeout(timeout)
-  }, [placeholderText, isDeleting, currentExampleIndex, isFocused, input])
+  }, [placeholderText, isDeleting, currentExampleIndex, input])
 
   const handleSelectMode = (mode: (typeof BUILD_MODES)[0]) => {
     setSelectedMode(mode.id)
     setInput(mode.template)
   }
 
-  const showProfileNudge = session?.user && profilePublic === false
+  const handleSelectSample = (sample: DescribeSample) => {
+    setActiveSample(sample)
+    setInput(sample.prompt)
+  }
 
   return (
-    <div className="buildo-home w-full bg-[#07080b] flex flex-col min-h-screen relative">
+    <div className="buildo-home w-full flex flex-col min-h-screen relative overflow-x-hidden bg-[var(--ink-950)] text-[var(--text-on-ink)]">
       <main className="flex-1 flex flex-col">
-        {/* 1. Orientation & Command Atelier */}
+        {/* CHAPTER 00: HERO (Ink Ground) */}
         <HeroSection
           input={input}
           setInput={setInput}
-          isFocused={isFocused}
-          setIsFocused={setIsFocused}
           selectedMode={selectedMode}
           placeholderText={placeholderText}
-          showProfileNudge={Boolean(showProfileNudge)}
           handleSelectMode={handleSelectMode}
         />
 
-        {/* 2. Synthesis Architecture & Contrast */}
-        <FromThoughtToWebsiteSection />
+        {/* CHAPTER 01: DESCRIBE (Ink Ground) */}
+        <DescribeSection
+          activeSampleId={activeSample.id}
+          onSelectSample={handleSelectSample}
+        />
 
-        {/* 3. Interactive Living Proof Studio */}
-        <PreviewSection />
+        {/* CHAPTER 02: SYNTHESIZE (Ink Ground) */}
+        <SynthesizeSection activeSample={activeSample} />
 
-        {/* 4. Integrated Delivery Ledger */}
-        <HowWeWorkSection />
+        {/* CHAPTER 03: LIVE WEBSITE (Paper Ground) */}
+        <LiveWebsiteSection activeSample={activeSample} />
 
-        {/* 5. High-Trust Conversion Portal */}
+        {/* CHAPTER 04: SIX IDENTITIES (Paper Ground) */}
+        <SixIdentitiesSection />
+
+        {/* CHAPTER 05: INSPECT & EDIT (Ink Ground) */}
+        <InspectEditSection />
+
+        {/* CHAPTER 06: VERSION HISTORY (Ink Ground) */}
+        <VersionHistorySection />
+
+        {/* CHAPTER 07: PUBLISH (Paper Ground) */}
+        <PublishingSection />
+
+        {/* CHAPTER 08: FINAL CTA & WORDMARK (Ink Ground) */}
         <CTASection />
       </main>
 
-      {/* 6. Homepage Colophon Footer */}
+      {/* Colophon & Navigation Footer (Ink Ground) */}
       <HomeFooter />
     </div>
   )

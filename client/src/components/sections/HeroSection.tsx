@@ -1,381 +1,384 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import gsap from 'gsap'
 import api from '@/configs/axios'
 import { authClient } from '@/lib/auth-client'
 import {
   ArrowRightIcon,
-  CheckIcon,
-  Code2Icon,
-  GlobeIcon,
-  LayersIcon,
   Loader2Icon,
-  SparklesIcon,
-  Wand2Icon,
+  TerminalIcon,
 } from 'lucide-react'
+import { SelectionWord } from './SelectionWord'
+import { ResolveText } from './motionVerbs'
 import { BUILD_MODES } from './homeData'
 
 interface HeroSectionProps {
   input: string
   setInput: (val: string) => void
   loading?: boolean
-  isFocused: boolean
-  setIsFocused: (val: boolean) => void
   selectedMode: string | null
   placeholderText: string
-  showProfileNudge: boolean
-  onSubmitHandler?: (e: React.FormEvent) => void
   handleSelectMode: (mode: (typeof BUILD_MODES)[0]) => void
 }
-
-const PIPELINE_SPEC = [
-  { step: '01', label: 'Prompt Enhancement', status: 'Natural language -> structured spec' },
-  { step: '02', label: 'Design System Match', status: 'Curated palette, type & spacing' },
-  { step: '03', label: 'Tailwind HTML Build', status: 'Async worker -> studio workspace' },
-  { step: '04', label: 'Publish & Revise', status: 'Live URL /@username/slug' },
-]
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
   input,
   setInput,
   loading: externalLoading,
-  isFocused,
-  setIsFocused,
   selectedMode,
   placeholderText,
-  showProfileNudge,
-  onSubmitHandler,
   handleSelectMode,
 }) => {
   const navigate = useNavigate()
   const { data: session } = authClient.useSession()
   const [internalLoading, setInternalLoading] = useState(false)
-  const [validationError, setValidationError] = useState<string | null>(null)
   const loading = externalLoading ?? internalLoading
 
-  const sectionRef = useRef<HTMLElement>(null)
+  // Source Lens state
+  const frameRef = useRef<HTMLDivElement>(null)
+  const [pointerPos, setPointerPos] = useState({ x: 220, y: 160 })
+  const [lensRadius, setLensRadius] = useState(0)
+  const [isHovered, setIsHovered] = useState(false)
+  const [isTouchDevice, setIsTouchDevice] = useState(false)
+  const [scanBarPercent, setScanBarPercent] = useState(45)
+  const [isReducedMotion, setIsReducedMotion] = useState(false)
+  const [showSourceManual, setShowSourceManual] = useState(false)
 
-  const handleFormSubmit = async (e?: React.FormEvent | React.MouseEvent) => {
-    if (e) e.preventDefault()
-    if (onSubmitHandler) {
-      return onSubmitHandler(e as React.FormEvent)
+  // Target and current coordinates for smooth lerping
+  const targetPos = useRef({ x: 220, y: 160 })
+  const currentPos = useRef({ x: 220, y: 160 })
+  const rafId = useRef<number | null>(null)
+
+  useEffect(() => {
+    const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const touch = window.matchMedia('(hover: none), (pointer: coarse)').matches
+    setIsReducedMotion(rm)
+    setIsTouchDevice(touch)
+
+    // Animation loop for pointer lens lerp
+    const updateLens = () => {
+      currentPos.current.x += (targetPos.current.x - currentPos.current.x) * 0.18
+      currentPos.current.y += (targetPos.current.y - currentPos.current.y) * 0.18
+      setPointerPos({ x: currentPos.current.x, y: currentPos.current.y })
+      rafId.current = requestAnimationFrame(updateLens)
     }
 
+    if (!rm && !touch) {
+      rafId.current = requestAnimationFrame(updateLens)
+    }
+
+    return () => {
+      if (rafId.current) cancelAnimationFrame(rafId.current)
+    }
+  }, [])
+
+  // Auto-sweep scan bar for touch devices
+  useEffect(() => {
+    if (!isTouchDevice || isReducedMotion) return
+    const interval = setInterval(() => {
+      setScanBarPercent((prev) => (prev >= 80 ? 20 : prev + 15))
+    }, 2800)
+    return () => clearInterval(interval)
+  }, [isTouchDevice, isReducedMotion])
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (isTouchDevice || isReducedMotion || !frameRef.current) return
+    const rect = frameRef.current.getBoundingClientRect()
+    targetPos.current = {
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+    }
+  }
+
+  const handlePointerEnter = () => {
+    if (isTouchDevice || isReducedMotion) return
+    setIsHovered(true)
+    setLensRadius(220)
+  }
+
+  const handlePointerLeave = () => {
+    if (isTouchDevice || isReducedMotion) return
+    setIsHovered(false)
+    setLensRadius(0)
+  }
+
+  const handleFormSubmit = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault()
     if (!input.trim()) {
-      setValidationError('Please describe the website you want to build before submitting.')
-      toast.error('Please enter a message')
+      toast.error('Please enter a description for your website.')
       return
     }
 
-    setValidationError(null)
-
     try {
       if (!session?.user) {
-        return toast.error('You must be logged in to create a project')
+        toast.info('Sign in to initialize your project.')
+        navigate('/auth/signin')
+        return
       }
       setInternalLoading(true)
       const { data } = await api.post('/api/user/project', { initial_prompt: input })
       window.dispatchEvent(new Event('refresh-credits'))
       setInternalLoading(false)
       navigate(`/projects/${data.projectId}`)
-    } catch (error: unknown) {
+    } catch (error: any) {
       setInternalLoading(false)
-      const err = error as { response?: { data?: { message?: string } }; message?: string }
-      toast.error(err.response?.data?.message || err.message || 'Something went wrong')
-      console.log(error)
+      toast.error(error.response?.data?.message || 'Failed to initialize project')
     }
   }
-
-  const handleTextareaKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault()
-      if (!loading) {
-        void handleFormSubmit()
-      }
-    }
-  }
-
-  // Precision Mechanics: concise one-shot entrance (no continuous background motion)
-  useEffect(() => {
-    const section = sectionRef.current
-    if (!section) return
-
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-    if (motionQuery.matches) return
-
-    const ctx = gsap.context(() => {
-      gsap.from('[data-hero-enter]', {
-        y: 16,
-        opacity: 0,
-        duration: 0.45,
-        stagger: 0.06,
-        ease: 'power3.out',
-      })
-    }, section)
-
-    return () => ctx.revert()
-  }, [])
 
   return (
     <section
-      id="buildo-top"
-      ref={sectionRef}
-      className="relative min-h-[92vh] lg:min-h-screen w-full flex flex-col justify-between pt-24 pb-8 sm:pt-28 sm:pb-10 overflow-hidden bg-[#07080b] text-[#f5f3ee]"
+      id="hero"
+      aria-label="Buildo Hero — Source and Surface"
+      className="relative w-full min-h-[92vh] pt-32 pb-20 sm:pt-40 sm:pb-28 px-5 sm:px-8 lg:px-12 bg-[var(--ink-950)] text-[var(--text-on-ink)] overflow-hidden grid-bg-ink border-b border-[var(--ink-800)]"
     >
-      {/* Static Art-Directed Backdrop (No continuous zoom/particle loops) */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-        <img
-          src="/background.png"
-          alt="Buildo architectural pavilion in sunlit landscape"
-          className="w-full h-full object-cover object-[78%_center] lg:object-right opacity-70"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#07080b] via-[#07080b]/86 to-[#07080b]/35" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#07080b] via-transparent to-[#07080b]/70" />
-        <div className="absolute inset-0 buildo-arch-grid-dark opacity-70" />
-      </div>
-
-      {/* Main 12-Column Editorial Grid */}
-      <div className="relative z-20 w-full max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-12 my-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
-          {/* Left 7 Columns: Comprehension + Prompt Command Atelier */}
-          <div className="lg:col-span-7 flex flex-col items-start">
-            <div data-hero-enter className="mb-5">
-              {showProfileNudge ? (
-                <button
-                  type="button"
-                  onClick={() =>
-                    navigate('/account/settings', {
-                      state: { section: 'profile', scrollTo: 'profile-public' },
-                    })
-                  }
-                  className="group inline-flex items-center gap-2.5 min-h-[44px] bg-[#0e1017]/90 border border-white/15 rounded-full px-3 pr-4 text-xs transition-colors duration-200 hover:border-[#ecd08b]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ecd08b]"
-                >
-                  <span className="bg-[#ecd08b]/15 border border-[#ecd08b]/35 text-[#ecd08b] text-[10px] font-mono-tech uppercase font-semibold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
-                    <GlobeIcon className="size-3" /> PUBLIC PROFILE
-                  </span>
-                  <span className="text-gray-200 font-medium group-hover:text-white transition-colors">
-                    Turn on public profile to showcase creations
-                  </span>
-                  <ArrowRightIcon className="size-3.5 text-gray-300 group-hover:text-[#ecd08b] transition-colors" />
-                </button>
-              ) : (
-                <div className="inline-flex items-center gap-2 bg-[#0e1017]/85 border border-white/15 rounded-full px-3.5 py-1.5 text-[11px] font-mono-tech uppercase tracking-[0.16em] text-[#ecd08b]">
-                  <SparklesIcon className="size-3.5 text-[#ecd08b]" />
-                  <span>AI Website Studio · Prompt to Live HTML</span>
-                </div>
-              )}
-            </div>
-
-            <h1
-              data-hero-enter
-              className="text-[2.35rem] sm:text-5xl xl:text-[4.35rem] font-bold tracking-[-0.035em] leading-[1.05] text-[#f5f3ee]"
-            >
-              Build websites at the speed of{' '}
-              <span className="font-serif-italic font-normal text-[#ecd08b]">
-                thought.
-              </span>
-            </h1>
-
-            <p
-              data-hero-enter
-              className="mt-4 text-base sm:text-lg text-gray-200 font-normal leading-relaxed max-w-xl"
-            >
-              Describe your business or brand in plain language. Buildo pairs a
-              curated design system, writes responsive HTML, and opens your live
-              studio editor in seconds.
-            </p>
-
-            {/* Command Atelier Prompt Form */}
-            <div data-hero-enter className="w-full max-w-2xl mt-7">
-              <form
-                noValidate
-                onSubmit={handleFormSubmit}
-                className={`relative rounded-2xl p-4 sm:p-5 bg-[#0b0d13]/92 border transition-colors duration-150 shadow-[0_24px_60px_rgba(0,0,0,0.6)] ${
-                  validationError
-                    ? 'border-rose-400/80 ring-2 ring-rose-500/20'
-                    : isFocused
-                      ? 'border-[#ecd08b]/70 ring-2 ring-[#ecd08b]/20'
-                      : 'border-white/15 hover:border-white/25'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-white/10">
-                  <div className="flex items-center gap-2 text-[10px] font-mono-tech uppercase tracking-[0.18em] text-gray-300">
-                    <span
-                      className={`size-2 rounded-full ${
-                        validationError
-                          ? 'bg-rose-400'
-                          : isFocused || loading
-                            ? 'bg-[#ecd08b]'
-                            : 'bg-emerald-400'
-                      }`}
-                    />
-                    <span>BUILDO_STUDIO // PROMPT_ATELIER</span>
-                  </div>
-                  <span className="text-[10px] font-mono-tech text-gray-400 hidden sm:inline">
-                    {selectedMode
-                      ? `PRESET: ${selectedMode.toUpperCase()}`
-                      : 'NATURAL LANGUAGE'}
-                  </span>
-                </div>
-
-                <label htmlFor="buildo-hero-prompt" className="sr-only">
-                  Describe the website you want Buildo to create
-                </label>
-                <textarea
-                  id="buildo-hero-prompt"
-                  value={input}
-                  aria-invalid={Boolean(validationError)}
-                  aria-describedby={validationError ? 'buildo-prompt-error' : undefined}
-                  onChange={(e) => {
-                    setInput(e.target.value)
-                    if (validationError && e.target.value.trim()) {
-                      setValidationError(null)
-                    }
-                  }}
-                  onFocus={() => setIsFocused(true)}
-                  onBlur={() => setIsFocused(false)}
-                  onKeyDown={handleTextareaKeyDown}
-                  className="bg-transparent outline-none text-[#f5f3ee] placeholder:text-gray-400 resize-none w-full text-sm sm:text-base font-sans leading-relaxed min-h-[84px] sm:min-h-[92px]"
-                  placeholder={
-                    "e.g. Let's build " +
-                    placeholderText +
-                    (!isFocused && input.length === 0 ? '│' : '')
-                  }
-                />
-
-                {validationError && (
-                  <p
-                    id="buildo-prompt-error"
-                    role="alert"
-                    className="text-xs text-rose-300 mt-1.5 font-medium"
-                  >
-                    {validationError}
-                  </p>
-                )}
-
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 mt-2 border-t border-white/10">
-                  <div className="text-[11px] font-mono-tech text-gray-300 hidden sm:flex items-center gap-1.5">
-                    <Code2Icon className="size-3.5 text-[#ecd08b]" />
-                    <span>Press ↵ to generate · Shift+↵ for new line</span>
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="ml-auto inline-flex items-center justify-center gap-2 min-h-[44px] bg-[#f5f3ee] hover:bg-[#ecd08b] active:translate-y-px disabled:opacity-50 disabled:cursor-not-allowed text-[#07080b] font-semibold text-xs sm:text-sm rounded-xl px-5 py-2.5 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ecd08b] focus-visible:ring-offset-2 focus-visible:ring-offset-[#07080b]"
-                  >
-                    {!loading ? (
-                      <>
-                        <span>Build Site</span>
-                        <Wand2Icon className="size-4" />
-                      </>
-                    ) : (
-                      <>
-                        <span>Building</span>
-                        <Loader2Icon className="animate-spin size-4" />
-                      </>
-                    )}
-                  </button>
-                </div>
-              </form>
-
-              {/* Starter Preset Chips (min 44px touch targets on touch screens) */}
-              <div
-                className="mt-3.5 flex flex-wrap items-center gap-2"
-                role="group"
-                aria-label="Starter website presets"
-              >
-                {BUILD_MODES.map((mode) => {
-                  const Icon = mode.icon
-                  const isSelected = selectedMode === mode.id
-                  return (
-                    <button
-                      key={mode.id}
-                      type="button"
-                      onClick={() => {
-                        handleSelectMode(mode)
-                        setValidationError(null)
-                      }}
-                      aria-pressed={isSelected}
-                      className={`inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] text-xs font-medium px-3 py-1.5 rounded-full border transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ecd08b] ${
-                        isSelected
-                          ? 'bg-[#ecd08b]/20 text-[#ecd08b] border-[#ecd08b]/60'
-                          : 'bg-[#0e1017]/85 hover:bg-white/10 border-white/15 text-gray-200 hover:text-white'
-                      }`}
-                    >
-                      <Icon
-                        className={`size-3.5 ${
-                          isSelected ? 'text-[#ecd08b]' : 'text-gray-300'
-                        }`}
-                      />
-                      <span>{mode.label}</span>
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
+      <div className="max-w-[1320px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start relative z-10">
+        {/* Left Column (Cols 1–7): Typography & Command Input */}
+        <div className="lg:col-span-7 flex flex-col items-start gap-6 pt-4">
+          {/* Eyebrow System Voice */}
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-[var(--ink-900)] border border-[var(--ink-800)] text-mono-s text-[var(--wire-400)]">
+            <span className="w-2 h-2 rounded-full bg-[var(--wire-400)] animate-pulse" />
+            <span>00_SOURCE // ARCHITECTURAL COMPILER</span>
           </div>
 
-          {/* Right 5 Columns: Grounded Architecture Spec Card (Replaces Decorative 3D) */}
-          <div data-hero-enter className="hidden lg:block lg:col-span-5">
-            <div className="rounded-2xl bg-[#0b0d13]/92 border border-white/15 p-6 shadow-2xl space-y-4">
-              <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
-                <div className="flex items-center gap-2 text-[11px] font-mono-tech uppercase tracking-[0.16em] text-[#ecd08b]">
-                  <LayersIcon className="size-3.5" />
-                  <span>GENERATION ARCHITECTURE</span>
-                </div>
-                <span className="text-[10px] font-mono-tech text-gray-300">
-                  ASYNC STUDIO
-                </span>
-              </div>
+          {/* Primary Display Headline with Selection Box */}
+          <h1 className="text-display-xl font-display text-[var(--text-on-ink)] max-w-2xl">
+            <ResolveText text="Say it." delayMs={100} />
+            <br />
+            <span>See it </span>
+            <SelectionWord tag="h1.built">built.</SelectionWord>
+          </h1>
 
-              <div className="divide-y divide-white/10">
-                {PIPELINE_SPEC.map((item) => (
-                  <div
-                    key={item.step}
-                    className="py-3 flex items-center justify-between gap-3"
+          {/* Lead Body Line */}
+          <p className="text-body-l text-[var(--ink-400)] max-w-xl">
+            Buildo compiles natural language intent into structured source and finished surface.
+            Real Tailwind HTML, editable in a live studio, published to your vanity subpath.
+          </p>
+
+          {/* Prompt Atelier Workstation Card */}
+          <div className="w-full max-w-xl rounded-[10px] border border-[var(--ink-800)] bg-[var(--ink-900)] p-4 sm:p-5 focus-within:border-[var(--wire-400)] transition-colors">
+            <div className="flex items-center justify-between pb-2 mb-3 border-b border-[var(--ink-800)] text-mono-s text-[var(--ink-400)]">
+              <span className="flex items-center gap-1.5 text-[var(--wire-400)]">
+                <TerminalIcon className="size-3.5" />
+                <span>INTENT_BUFFER</span>
+              </span>
+              <span>TYPE_OR_SELECT</span>
+            </div>
+
+            <textarea
+              id="hero-input"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder={placeholderText}
+              rows={2}
+              className="w-full bg-transparent text-[var(--text-on-ink)] placeholder:text-[var(--ink-400)] text-sm sm:text-base font-body resize-none focus:outline-none leading-relaxed"
+              aria-label="Describe the website you want to build"
+              disabled={loading}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault()
+                  if (!loading) void handleFormSubmit()
+                }
+              }}
+            />
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--ink-800)] mt-2">
+              <div className="flex items-center gap-1.5 overflow-x-auto py-1">
+                {BUILD_MODES.slice(0, 3).map((mode) => (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    onClick={() => handleSelectMode(mode)}
+                    className={`text-[11px] font-mono-tech px-2.5 py-1 rounded border transition-colors ${
+                      selectedMode === mode.id
+                        ? 'border-[var(--wire-400)] bg-[var(--wire-400)]/15 text-[var(--wire-400)]'
+                        : 'border-[var(--ink-800)] text-[var(--ink-400)] hover:text-[var(--text-on-ink)] hover:border-[var(--ink-600)]'
+                    }`}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="font-mono-tech text-xs text-[#ecd08b] font-semibold">
-                        {item.step}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-[#f5f3ee] truncate">
-                          {item.label}
-                        </p>
-                        <p className="text-xs text-gray-300 truncate">
-                          {item.status}
-                        </p>
-                      </div>
-                    </div>
-                    <CheckIcon className="size-4 text-emerald-400 shrink-0" />
-                  </div>
+                    #{mode.id}
+                  </button>
                 ))}
               </div>
 
-              <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] font-mono-tech text-gray-300">
-                <span>Live Preview + Raw HTML Editor</span>
-                <span className="text-[#7ec2f2]">Version Rollback</span>
-              </div>
+              <button
+                type="button"
+                onClick={() => void handleFormSubmit()}
+                disabled={loading}
+                className="btn-volt ml-auto"
+              >
+                {loading ? (
+                  <>
+                    <Loader2Icon className="size-4 animate-spin text-[var(--ink-950)]" />
+                    <span>Compiling...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Compile Site</span>
+                    <ArrowRightIcon className="size-4 text-[var(--ink-950)]" />
+                  </>
+                )}
+              </button>
             </div>
           </div>
-        </div>
-      </div>
 
-      {/* Architectural Bottom Threshold */}
-      <div className="relative z-20 w-full max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-12 pt-6 flex items-center justify-between text-[11px] font-mono-tech uppercase tracking-[0.18em] text-gray-300">
-        <span>00 // ATELIER THRESHOLD</span>
-        <a
-          href="#thought-to-website"
-          className="inline-flex items-center gap-2 min-h-[44px] hover:text-[#ecd08b] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ecd08b] rounded px-1"
-        >
-          <span>Explore how it works</span>
-          <span className="block w-8 h-px bg-current" />
-        </a>
+          {/* Action CTAs */}
+          <div className="flex items-center gap-4 pt-2">
+            <a href="#describe" className="btn-outline-wire">
+              <span>Watch a sample run ↓</span>
+            </a>
+            <span className="text-mono-s text-[var(--ink-400)] hidden sm:inline">
+              [PREVIEW RUNNING BELOW]
+            </span>
+          </div>
+        </div>
+
+        {/* Right Column (Cols 7–12, Overlapping & Offset 48px): SOURCE LENS */}
+        <div className="lg:col-span-5 relative mt-6 lg:mt-12">
+          {/* Lens Status Pill */}
+          <div className="flex items-center justify-between mb-2 text-mono-s text-[var(--ink-400)]">
+            <span className="flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--wire-400)]" />
+              <span>SOURCE_LENS: {isHovered ? 'INSPECTING' : 'READY'}</span>
+            </span>
+            {isReducedMotion && (
+              <button
+                type="button"
+                onClick={() => setShowSourceManual(!showSourceManual)}
+                className="text-[var(--wire-400)] underline text-xs font-mono-tech"
+              >
+                {showSourceManual ? 'Show Surface' : 'Show Source'}
+              </button>
+            )}
+            {!isTouchDevice && !isReducedMotion && (
+              <span className="text-[10px] text-[var(--ink-400)]">Hover to reveal structure</span>
+            )}
+          </div>
+
+          {/* Browser Frame Housing the Stacked Layers */}
+          <div
+            ref={frameRef}
+            onPointerMove={handlePointerMove}
+            onPointerEnter={handlePointerEnter}
+            onPointerLeave={handlePointerLeave}
+            className="relative w-full h-[480px] rounded-[10px] border border-[var(--ink-800)] bg-[var(--ink-900)] overflow-hidden shadow-2xl select-none"
+          >
+            {/* Browser Header Bar */}
+            <div className="h-9 px-4 bg-[var(--ink-950)] border-b border-[var(--ink-800)] flex items-center justify-between z-30 relative">
+              <div className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-[var(--ink-800)]" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[var(--ink-800)]" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[var(--ink-800)]" />
+              </div>
+              <div className="text-[11px] font-mono-tech text-[var(--ink-400)] bg-[var(--ink-900)] px-3 py-0.5 rounded border border-[var(--ink-800)]">
+                buildo.dev/@alex/kanso-architects
+              </div>
+              <span className="w-2 h-2 rounded-full bg-[var(--volt-400)]" title="Live generated output" />
+            </div>
+
+            {/* LAYER 1 (BOTTOM): SOURCE (Wireframe + Classes + Tags) */}
+            <div className="absolute inset-0 top-9 p-6 bg-[var(--ink-950)] text-[var(--wire-400)] font-mono-tech text-xs overflow-hidden z-10 flex flex-col justify-between">
+              <div className="border border-dashed border-[var(--wire-400)] p-3">
+                <span className="text-[10px] bg-[var(--wire-400)] text-[var(--ink-950)] px-1 font-bold">
+                  &lt;header.nav&gt;
+                </span>
+                <div className="flex justify-between items-center text-[10px] text-[var(--ink-400)] mt-1">
+                  <span>KANSO // ARCHITECTURE</span>
+                  <span>[SELECTED_WORKS] [INTRO]</span>
+                </div>
+              </div>
+
+              <div className="border border-dashed border-[var(--wire-400)] p-4 flex-1 my-3 flex flex-col justify-center">
+                <span className="text-[10px] bg-[var(--wire-400)] text-[var(--ink-950)] px-1 font-bold w-fit mb-1">
+                  &lt;hero.h1.display-xl&gt;
+                </span>
+                <p className="text-sm font-bold text-[var(--wire-400)] leading-tight">
+                  Calm monolithic spaces, exact proportion.
+                </p>
+                <span className="text-[10px] text-[var(--ink-400)] mt-2">
+                  class="font-display text-5xl font-black tracking-tight"
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="border border-dashed border-[var(--wire-400)] p-2">
+                  <span className="text-[9px] text-[var(--wire-400)]">&lt;section.project_01&gt;</span>
+                  <div className="text-[10px] text-[var(--ink-400)]">Lake Zurich Pavilion</div>
+                </div>
+                <div className="border border-dashed border-[var(--wire-400)] p-2">
+                  <span className="text-[9px] text-[var(--wire-400)]">&lt;section.project_02&gt;</span>
+                  <div className="text-[10px] text-[var(--ink-400)]">Kyoto Tea Archive</div>
+                </div>
+              </div>
+            </div>
+
+            {/* LAYER 2 (TOP): SURFACE (Finished Styled Website) */}
+            <div
+              className={`absolute inset-0 top-9 p-6 bg-[var(--paper-0)] text-[var(--text-on-paper)] font-body overflow-hidden z-20 flex flex-col justify-between transition-opacity duration-300 ${
+                showSourceManual ? 'opacity-0 pointer-events-none' : 'opacity-100'
+              }`}
+              style={
+                !isReducedMotion && !isTouchDevice
+                  ? {
+                      maskImage: `radial-gradient(circle ${lensRadius}px at ${pointerPos.x}px ${pointerPos.y}px, transparent 99%, black 100%)`,
+                      WebkitMaskImage: `radial-gradient(circle ${lensRadius}px at ${pointerPos.x}px ${pointerPos.y}px, transparent 99%, black 100%)`,
+                    }
+                  : isTouchDevice
+                  ? {
+                      clipPath: `inset(0 0 0 ${scanBarPercent}%)`,
+                      WebkitClipPath: `inset(0 0 0 ${scanBarPercent}%)`,
+                    }
+                  : {}
+              }
+            >
+              <div className="flex justify-between items-center border-b border-black/10 pb-3">
+                <span className="font-display font-black tracking-tight text-sm uppercase">
+                  KANSO ARCHITECTS
+                </span>
+                <div className="flex gap-4 text-xs font-medium text-gray-600">
+                  <span>Selected</span>
+                  <span>Intro</span>
+                  <span className="text-black font-bold">Contact →</span>
+                </div>
+              </div>
+
+              <div className="py-6 my-auto">
+                <span className="text-[10px] font-mono-tech uppercase tracking-widest text-red-600 font-bold block mb-1">
+                  Zurich · Tokyo · Residence 2025
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-display font-black tracking-tight text-black leading-tight">
+                  Calm monolithic spaces, exact proportion.
+                </h2>
+                <p className="text-xs text-gray-600 mt-2 max-w-xs leading-relaxed">
+                  We practice architecture through subtraction. Pure structural concrete and curated light.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 pt-3 border-t border-black/10 text-xs">
+                <div className="p-2.5 rounded bg-gray-50 border border-black/5">
+                  <span className="font-bold block text-black">Lake Zurich Pavilion</span>
+                  <span className="text-[10px] text-gray-500">Board-formed concrete cantilever</span>
+                </div>
+                <div className="p-2.5 rounded bg-gray-50 border border-black/5">
+                  <span className="font-bold block text-black">Kyoto Tea Archive</span>
+                  <span className="text-[10px] text-gray-500">Charred cedar timber frame</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Touch Device Interactive Scan Bar */}
+            {isTouchDevice && !isReducedMotion && (
+              <div
+                className="absolute top-9 bottom-0 w-1 bg-[var(--wire-400)] z-40 cursor-ew-resize"
+                style={{ left: `${scanBarPercent}%` }}
+              >
+                <div className="absolute top-1/2 -translate-y-1/2 -left-2.5 w-6 h-6 rounded-full bg-[var(--wire-400)] text-[var(--ink-950)] text-[9px] font-mono-tech font-bold flex items-center justify-center shadow-lg">
+                  ↔
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
     </section>
   )
 }
-
-export default HeroSection

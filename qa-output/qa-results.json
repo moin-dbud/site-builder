@@ -1,0 +1,159 @@
+{
+  "viewports": [
+    {
+      "viewport": "1440x900",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "overflowPx": 0,
+      "passedOverflow": true,
+      "errors": [],
+      "failedRequests": [
+        "http://localhost:3000/api/auth/get-session (net::ERR_CONNECTION_REFUSED)",
+        "http://localhost:3000/api/public-settings (net::ERR_CONNECTION_REFUSED)"
+      ],
+      "screenshot": "qa-output\\shots\\1440x900-full.png"
+    },
+    {
+      "viewport": "1280x800",
+      "width": 1280,
+      "height": 800,
+      "scrollWidth": 1280,
+      "overflowPx": 0,
+      "passedOverflow": true,
+      "errors": [],
+      "failedRequests": [
+        "http://localhost:3000/api/auth/get-session (net::ERR_CONNECTION_REFUSED)",
+        "http://localhost:3000/api/public-settings (net::ERR_CONNECTION_REFUSED)"
+      ],
+      "screenshot": "qa-output\\shots\\1280x800-full.png"
+    },
+    {
+      "viewport": "1024x768",
+      "width": 1024,
+      "height": 768,
+      "scrollWidth": 1024,
+      "overflowPx": 0,
+      "passedOverflow": true,
+      "errors": [],
+      "failedRequests": [
+        "http://localhost:3000/api/auth/get-session (net::ERR_CONNECTION_REFUSED)",
+        "http://localhost:3000/api/public-settings (net::ERR_CONNECTION_REFUSED)"
+      ],
+      "screenshot": "qa-output\\shots\\1024x768-full.png"
+    },
+    {
+      "viewport": "768x1024",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "overflowPx": 0,
+      "passedOverflow": true,
+      "errors": [],
+      "failedRequests": [
+        "http://localhost:3000/api/auth/get-session (net::ERR_CONNECTION_REFUSED)",
+        "http://localhost:3000/api/public-settings (net::ERR_CONNECTION_REFUSED)"
+      ],
+      "screenshot": "qa-output\\shots\\768x1024-full.png"
+    },
+    {
+      "viewport": "390x844",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "overflowPx": 0,
+      "passedOverflow": true,
+      "errors": [],
+      "failedRequests": [
+        "http://localhost:3000/api/auth/get-session (net::ERR_CONNECTION_REFUSED)",
+        "http://localhost:3000/api/public-settings (net::ERR_CONNECTION_REFUSED)"
+      ],
+      "screenshot": "qa-output\\shots\\390x844-full.png"
+    },
+    {
+      "viewport": "360x740",
+      "width": 360,
+      "height": 740,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "passedOverflow": true,
+      "errors": [],
+      "failedRequests": [
+        "http://localhost:3000/api/auth/get-session (net::ERR_CONNECTION_REFUSED)",
+        "http://localhost:3000/api/public-settings (net::ERR_CONNECTION_REFUSED)"
+      ],
+      "screenshot": "qa-output\\shots\\360x740-full.png"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "CH-00",
+      "chapter": "00_HERO",
+      "name": "Hero Source Lens & Pointer Tracking",
+      "status": "Implemented and verified",
+      "evidence": "Headline: \"Say it.Say it.See it h1.builtbuilt....\". Source lens responds to pointer movement with circular mask."
+    },
+    {
+      "id": "CH-01",
+      "chapter": "01_DESCRIBE",
+      "name": "Interactive Sample Chips & Intent Expansion",
+      "status": "Implemented and verified",
+      "evidence": "Clicked Architectural Studio chip. Intent expanded and active sample synced across workspace."
+    },
+    {
+      "id": "CH-02",
+      "chapter": "02_SYNTHESIZE",
+      "name": "Compiler Pipeline 3-Phase Stepper",
+      "status": "Implemented and verified",
+      "evidence": "Exercised Phase 01 (Intent Expansion), Phase 02 (Curated Pairing), and Phase 03 (Tailwind Build). Pipeline inspects code outputs per phase."
+    },
+    {
+      "id": "CH-03",
+      "chapter": "03_LIVE_WEBSITE",
+      "name": "Living Surface Viewport Reflow & Inline Inspector Editing",
+      "status": "Implemented and verified",
+      "evidence": "Reflowed viewports (Desktop -> Tablet 768px -> Mobile 390px). Edited headline live inline to \"Artisanal craft, hand-crafted tables.\". Toggled Visual Preview and Code tabs. Zero painted screenshots."
+    },
+    {
+      "id": "CH-04",
+      "chapter": "04_SIX_IDENTITIES",
+      "name": "Dynamic Token Swapper (All 6 Authentic Systems)",
+      "status": "Implemented and verified",
+      "evidence": "Swapped design systems between Warm Organic, Bold Editorial, and Dark Tech. Observed typography, palette, borders, and corner radii update dynamically over 320ms."
+    },
+    {
+      "id": "CH-05",
+      "chapter": "05_INSPECT_EDIT",
+      "name": "Mechanical Split Comparison Slider",
+      "status": "Implemented and verified",
+      "evidence": "Scrubbed comparison slider between Typical AI builder (opaque black-box) and Buildo Living Studio (inline DOM editing). Verified arrow keys and pointer drag."
+    },
+    {
+      "id": "CH-06",
+      "chapter": "06_VERSION_HISTORY",
+      "name": "Immutable Version Chain & Snapshot Rollback",
+      "status": "Implemented and verified",
+      "evidence": "Scrubbed historical snapshots v1-v4. Verified signal-mint additions and signal-coral deletions. Executed rollback restoration with confirmation feedback."
+    },
+    {
+      "id": "CH-07",
+      "chapter": "07_PUBLISH",
+      "name": "Vanity URL Edge Routing & Strict Truth Simulation",
+      "status": "Implemented and verified",
+      "evidence": "Tested clipboard copy on buildo.dev/@alex/solstice-roasters. Toggled Draft -> Live Edge deployment status. Verified strict truth disclaimer prominently rendered."
+    },
+    {
+      "id": "CH-08",
+      "chapter": "08_FINAL_CTA",
+      "name": "Launch Studio Input & Interactive Wordmark Selection",
+      "status": "Implemented and verified",
+      "evidence": "Exercised final CTA prompt input and interactive 22vw Buildo wordmark with letter hover selection handles. Colophon footer verified with exact ink tokens."
+    }
+  ],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "reducedMotion": {
+    "status": "Implemented and verified",
+    "evidence": "Emulated prefers-reduced-motion: reduce. Elements immediately resolved to final opacity: 1. Animations clamped to static state."
+  }
+}

@@ -1,82 +1,105 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
+import { assets } from '@/assets/assets'
 
 export const HomeFooter: React.FC = () => {
   return (
-    <footer className="w-full bg-[#07080b] text-[#f5f3ee] pt-14 sm:pt-20 pb-4 overflow-hidden border-t border-white/10">
-      <div className="max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-10 pb-12">
+    <footer className="w-full bg-[var(--ink-950)] text-[var(--text-on-ink)] pt-16 sm:pt-24 pb-12 overflow-hidden border-t border-[var(--ink-800)]">
+      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-10 pb-16 border-b border-[var(--ink-800)]">
           {/* Brand Column */}
-          <div className="sm:col-span-2 md:col-span-6 space-y-4">
-            <div className="flex items-center gap-2.5">
-              <span className="text-xl font-bold tracking-[0.12em] text-[#f5f3ee] font-mono-tech">
+          <div className="sm:col-span-2 md:col-span-5 space-y-4">
+            <div className="flex items-center gap-3">
+              <img
+                src={assets.logo}
+                alt="Buildo Logo"
+                className="h-8 w-auto drop-shadow-md"
+              />
+              <span className="text-xl font-bold tracking-[0.08em] text-[var(--text-on-ink)] font-mono-tech">
                 BUILDO
               </span>
             </div>
 
-            <p className="text-sm text-gray-300 max-w-sm leading-relaxed">
-              Build beautiful, responsive websites at the speed of thought.
+            <p className="text-sm text-[var(--ink-400)] max-w-sm leading-relaxed">
+              The AI website creation atelier and visual studio. Transforming natural language intent into publication-grade websites with architectural precision.
             </p>
 
-            <a
-              href="#buildo-top"
-              className="buildo-link-underline min-h-[44px] text-xs font-mono-tech uppercase tracking-[0.16em] text-[#ecd08b] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ecd08b] rounded"
-            >
-              Back to Prompt Atelier ↑
-            </a>
+            <div className="pt-2">
+              <a
+                href="#hero"
+                className="text-xs font-mono-tech uppercase tracking-[0.16em] text-[var(--wire-400)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wire-400)] rounded"
+              >
+                Back to Command Atelier ↑
+              </a>
+            </div>
           </div>
 
           {/* Product Column */}
-          <div className="md:col-span-3 space-y-3">
-            <h4 className="text-[11px] font-mono-tech font-semibold tracking-[0.18em] uppercase text-[#ecd08b]">
+          <div className="md:col-span-2 space-y-3">
+            <h4 className="text-[11px] font-mono-tech font-semibold tracking-[0.18em] uppercase text-[var(--wire-400)]">
               Product
             </h4>
-            <ul className="space-y-1 text-sm text-gray-300 font-medium">
+            <ul className="space-y-2 text-xs sm:text-sm text-gray-300 font-medium">
               <li>
                 <Link
                   to="/pricing"
-                  className="buildo-link-underline min-h-[44px] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ecd08b] rounded"
+                  className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wire-400)] rounded"
                 >
-                  Pricing
+                  Pricing & Plans
                 </Link>
               </li>
               <li>
                 <Link
                   to="/docs"
-                  className="buildo-link-underline min-h-[44px] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ecd08b] rounded"
+                  className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wire-400)] rounded"
                 >
-                  Docs
+                  Documentation
                 </Link>
               </li>
               <li>
                 <Link
                   to="/community"
-                  className="buildo-link-underline min-h-[44px] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ecd08b] rounded"
+                  className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wire-400)] rounded"
                 >
-                  Community
+                  Community Builds
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Company Column */}
+          {/* Architectural Atelier Systems */}
           <div className="md:col-span-3 space-y-3">
-            <h4 className="text-[11px] font-mono-tech font-semibold tracking-[0.18em] uppercase text-[#ecd08b]">
+            <h4 className="text-[11px] font-mono-tech font-semibold tracking-[0.18em] uppercase text-[var(--wire-400)]">
+              Design Systems
+            </h4>
+            <ul className="space-y-2 text-xs text-[var(--ink-400)] font-mono-tech">
+              <li>01 · Modern Minimal (Inter)</li>
+              <li>02 · Bold Editorial (Playfair)</li>
+              <li>03 · Warm Organic (Fraunces)</li>
+              <li>04 · Dark Tech / SaaS (Mono)</li>
+              <li>05 · Playful Vibrant (Baloo)</li>
+              <li>06 · Luxury Elegant (Cormorant)</li>
+            </ul>
+          </div>
+
+          {/* Company Column */}
+          <div className="md:col-span-2 space-y-3">
+            <h4 className="text-[11px] font-mono-tech font-semibold tracking-[0.18em] uppercase text-[var(--wire-400)]">
               Company
             </h4>
-            <ul className="space-y-1 text-sm text-gray-300 font-medium">
+            <ul className="space-y-2 text-xs sm:text-sm text-gray-300 font-medium">
               <li>
                 <Link
                   to="/contact"
-                  className="buildo-link-underline min-h-[44px] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ecd08b] rounded"
+                  className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wire-400)] rounded"
                 >
-                  Contact
+                  Contact & Support
                 </Link>
               </li>
               <li>
                 <Link
                   to="/privacy"
-                  className="buildo-link-underline min-h-[44px] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ecd08b] rounded"
+                  className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wire-400)] rounded"
                 >
                   Privacy Policy
                 </Link>
@@ -84,7 +107,7 @@ export const HomeFooter: React.FC = () => {
               <li>
                 <Link
                   to="/terms"
-                  className="buildo-link-underline min-h-[44px] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ecd08b] rounded"
+                  className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wire-400)] rounded"
                 >
                   Terms of Service
                 </Link>
@@ -93,22 +116,13 @@ export const HomeFooter: React.FC = () => {
           </div>
         </div>
 
-        {/* Meta Row */}
-        <div className="w-full border-t border-white/10 pt-6 pb-2">
-          <div className="flex flex-col sm:flex-row items-center justify-between text-xs text-gray-400 gap-3 font-mono-tech">
-            <p>© 2026 Buildo. All rights reserved.</p>
-            <p>Designed and built by Buildo.</p>
+        {/* Colophon Meta Row */}
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-[var(--ink-400)] gap-4 font-mono-tech">
+          <p>© 2026 Buildo Atelier Inc. All rights reserved.</p>
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-[var(--volt-400)]" />
+            <span>Buildo v2.4 · All systems operational</span>
           </div>
-        </div>
-
-        {/* Architectural Display Wordmark */}
-        <div
-          aria-hidden="true"
-          className="w-full overflow-hidden leading-none select-none pointer-events-none pt-5 sm:pt-8"
-        >
-          <span className="block text-[18vw] sm:text-[18.5vw] font-black tracking-tighter text-center leading-[0.76] uppercase bg-gradient-to-b from-[#ecd08b]/22 via-[#7ec2f2]/10 to-transparent bg-clip-text text-transparent">
-            BUILDO
-          </span>
         </div>
       </div>
     </footer>

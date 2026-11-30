@@ -1,57 +1,253 @@
-/* === Buildo Homepage Scoped Design Tokens & Utilities === */
+/* === BUILDO: "SOURCE & SURFACE" MASTER DESIGN SYSTEM === */
+/* Scoped to .buildo-home so other routes remain 100% untouched */
+
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 .buildo-home {
-  --home-obsidian: #07080b;
-  --home-obsidian-elevated: #0e1017;
-  --home-alabaster: #f4f1ea;
-  --home-stone: #eae5dc;
-  --home-brass-light: #ecd08b;
-  --home-brass-dark: #7c5819;
-  --home-azure-light: #7ec2f2;
-  --home-azure-dark: #1e5c8a;
-}
+  /* 3.1 Color Tokens */
+  --ink-950: #0B0C0E;       /* source chapter background */
+  --ink-900: #121418;       /* raised panels on ink */
+  --ink-800: #1B1E24;       /* borders, inputs on ink */
+  --ink-600: #3A3F4A;       /* hairline grid on ink (use at 40% opacity) */
+  --ink-400: #7C8392;       /* secondary text on ink (5.1:1) */
 
-/* Subtle static architectural grid overlays */
-.buildo-arch-grid-dark {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 72px 72px;
-}
+  --paper-50: #F1F2EE;      /* surface chapter background */
+  --paper-0: #FFFFFF;       /* website previews and cards on paper */
+  --paper-200: #DCDED8;     /* hairlines on paper */
+  --paper-500: #6B6F68;     /* secondary text on paper (4.6:1) */
 
-.buildo-arch-grid-light {
-  background-image:
-    linear-gradient(to right, rgba(17, 19, 24, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(17, 19, 24, 0.045) 1px, transparent 1px);
-  background-size: 72px 72px;
-}
+  --text-on-ink: #EDEEF0;
+  --text-on-paper: #0B0C0E;
 
-/* Animated underline link (Precision Mechanics) */
-.buildo-link-underline {
+  --volt-400: #CFFF4A;      /* LIVE accent: primary CTA fill, live status, generated highlights */
+  --volt-600: #4F6800;      /* volt-family text/icons on paper (5.6:1) */
+
+  --wire-400: #7AA2FF;      /* STRUCTURE accent on ink: wireframes, selection boxes, inspector */
+  --wire-600: #3D63D9;      /* wire on paper (4.7:1) */
+
+  --signal-coral: #FF6A4D;  /* diff deletions, errors only */
+  --signal-mint: #4ADE9B;   /* diff additions, success only */
+
+  /* 4.1 Motion Tokens */
+  --dur-micro: 120ms;
+  --dur-ui: 220ms;
+  --dur-reveal: 640ms;
+  --dur-chapter: 1000ms;
+
+  --ease-snap: cubic-bezier(0.2, 0.9, 0.1, 1);     /* UI state changes */
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);    /* entrances, layout morphs */
+  --ease-press: cubic-bezier(0.4, 0, 0.6, 1);      /* button press */
+
+  background-color: var(--ink-950);
+  color: var(--text-on-ink);
+  font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
   position: relative;
+  overflow-x: hidden;
+}
+
+/* Typography Classes */
+.font-display {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-variation-settings: 'opsz' 96;
+}
+
+.font-body {
+  font-family: 'Instrument Sans', sans-serif;
+}
+
+.font-mono-tech {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Fluid Type Scale */
+.text-display-xl {
+  font-size: clamp(52px, 9vw, 150px);
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  font-weight: 700;
+}
+
+.text-display-l {
+  font-size: clamp(38px, 6vw, 96px);
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+}
+
+.text-h2 {
+  font-size: clamp(30px, 3.8vw, 56px);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+}
+
+.text-h3 {
+  font-size: clamp(20px, 2vw, 28px);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+
+.text-body-l {
+  font-size: clamp(17px, 1.3vw, 20px);
+  line-height: 1.55;
+}
+
+.text-body-m {
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.text-mono-s {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* 12-Column Hairline Grid Background (The Page Constant) */
+.grid-bg-ink {
+  background-image: repeating-linear-gradient(
+    to right,
+    rgba(58, 63, 74, 0.25) 0px,
+    rgba(58, 63, 74, 0.25) 1px,
+    transparent 1px,
+    transparent calc((100% - 11px) / 12)
+  );
+}
+
+.grid-bg-paper {
+  background-image: repeating-linear-gradient(
+    to right,
+    rgba(220, 222, 216, 0.8) 0px,
+    rgba(220, 222, 216, 0.8) 1px,
+    transparent 1px,
+    transparent calc((100% - 11px) / 12)
+  );
+}
+
+/* Signature "Selection Box" Component Styling */
+.selection-box {
+  position: relative;
+  display: inline-block;
+  border: 1.5px solid var(--wire-400);
+  padding: 0 0.18em;
+  margin: 0 0.08em;
+}
+
+.selection-box.on-paper {
+  border-color: var(--wire-600);
+}
+
+.selection-handle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background-color: var(--wire-400);
+  border: 1px solid var(--ink-950);
+}
+
+.selection-box.on-paper .selection-handle {
+  background-color: var(--wire-600);
+  border-color: var(--paper-0);
+}
+
+.selection-handle.top-left {
+  top: -3px;
+  left: -3px;
+}
+.selection-handle.top-right {
+  top: -3px;
+  right: -3px;
+}
+.selection-handle.bottom-left {
+  bottom: -3px;
+  left: -3px;
+}
+.selection-handle.bottom-right {
+  bottom: -3px;
+  right: -3px;
+}
+
+.selection-tag {
+  position: absolute;
+  top: -16px;
+  right: -2px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 600;
+  background-color: var(--wire-400);
+  color: var(--ink-950);
+  padding: 0 4px;
+  line-height: 14px;
+  border-radius: 2px;
+  pointer-events: none;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+
+.selection-box.on-paper .selection-tag {
+  background-color: var(--wire-600);
+  color: var(--paper-0);
+}
+
+/* Volt Primary Action Pill */
+.btn-volt {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 24px;
+  border-radius: 999px;
+  background-color: var(--volt-400);
+  color: var(--ink-950);
+  font-family: 'Instrument Sans', sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  border: 1px solid transparent;
+  transition: transform var(--dur-ui) var(--ease-snap), background-color var(--dur-ui);
 }
 
-.buildo-link-underline::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -2px;
-  width: 100%;
-  height: 1px;
-  background-color: currentColor;
-  transform: scaleX(0);
-  transform-origin: right center;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+.btn-volt:hover {
+  background-color: #dcfd75;
+  box-shadow: 0 0 0 1px var(--ink-950) inset;
 }
 
-.buildo-link-underline:hover::after,
-.buildo-link-underline:focus-visible::after {
-  transform: scaleX(1);
-  transform-origin: left center;
+.btn-volt:active {
+  transform: scale(0.97);
 }
 
+/* Secondary Wire Outline Pill */
+.btn-outline-wire {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background-color: transparent;
+  color: var(--text-on-ink);
+  font-family: 'Instrument Sans', sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  border: 1px solid var(--ink-800);
+  transition: border-color var(--dur-ui), color var(--dur-ui), transform var(--dur-ui) var(--ease-snap);
+}
+
+.btn-outline-wire:hover {
+  border-color: var(--wire-400);
+  color: #FFFFFF;
+}
+
+.btn-outline-wire:active {
+  transform: scale(0.97);
+}
+
+/* Reduced Motion Override */
 @media (prefers-reduced-motion: reduce) {
   .buildo-home *,
   .buildo-home *::before,
